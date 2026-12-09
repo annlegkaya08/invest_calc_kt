@@ -8,9 +8,6 @@ plugins {
 
 kotlin { jvmToolchain(21) }
 
-// Boot 3.4 manages Kotlin 1.9.x by default; keep the BOM aligned with the compiler.
-extra["kotlin.version"] = "2.0.21"
-
 dependencies {
     implementation(project(":core"))
     implementation("org.springframework.boot:spring-boot-starter-web")
@@ -20,10 +17,10 @@ dependencies {
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
-    implementation("com.github.librepdf:openpdf:1.3.40")
+    implementation("com.github.librepdf:openpdf:1.3.40") // optional PDF export only
 
-    runtimeOnly("com.h2database:h2")
-    runtimeOnly("org.postgresql:postgresql")
+    runtimeOnly("com.h2database:h2")            // default: zero-setup local run
+    runtimeOnly("org.postgresql:postgresql")    // profile "postgres"
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
