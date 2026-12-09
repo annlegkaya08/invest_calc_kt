@@ -44,19 +44,20 @@ class CachingMarketData(
     //кэш метаданных тикера
     override fun tickerInfo(ticker: String): TickerInfo? {
         val key = ticker.trim().uppercase()
-        tickers.findById(key).orElse(null)
-            ?.takeIf { !it.sector.isNullOrBlank() && !it.sector.equals("UNKNOWN", true) }
-            ?.let { return it.toCore() }
-        val info = delegate.tickerInfo(key) ?: return tickers.findById(key).orElse(null)?.toCore()
+        val stored = tickers.findById(key).orElse(null)
+        if (stored != null && stored.sector.isKnownSector()) return stored.toCore()
+
+        val info = delegate.tickerInfo(key) ?: return stored?.toCore()
         tx.executeWithoutResult {
             tickers.save(TickerEntity(key, info.name, info.sector, info.currency, info.isin, Instant.now()))
         }
         return info
     }
 
+    private fun String?.isKnownSector() = !isNullOrBlank() && !equals("UNKNOWN", ignoreCase = true)
+
     override fun search(query: String): List<TickerInfo> =
         tickers.search(query).take(15).map { it.toCore() }.ifEmpty { delegate.search(query) }
-
     //конвертеры entity в домен
     private fun CandleEntity.toCore() = Candle(ticker, date, open, high, low, close, volume)
     private fun TickerEntity.toCore() = TickerInfo(ticker, name, sector ?: "UNKNOWN", currency ?: "RUB", isin)
