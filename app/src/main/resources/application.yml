@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: invest-calc
+  datasource:
+    #H2 в PostgreSQL mode
+    url: jdbc:h2:mem:investcalc;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  jackson:
+    generator:
+      write-bigdecimal-as-plain: true
+
+marketdata:
+  provider: mock
+  moex:
+    base-url: https://iss.moex.com/iss
+    max-attempts: 3
+    backoff-ms: 500
+
+app:
+  cors-origins: http://localhost:5173
+
+server:
+  port: 8080
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:investcalc}
+    username: ${DB_USER:invest}
+    password: ${DB_PASSWORD:invest}
